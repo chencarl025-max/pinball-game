@@ -29,7 +29,7 @@ class BrinehookCabinet {
     }
     if(kind==='drain') w.drain();
     if(kind!=='bat') this.audio.chime(sound,index);
-    this.view.event(kind,index,value,this.world);
+    this.view.event(sound,index,value,this.world);
   }
 
   flip(side,down,source) {
@@ -56,7 +56,7 @@ class BrinehookCabinet {
     if(this.chargeStart===null) return;
     const measured=this.power();
     this.chargeStart=null;
-    const power=measured<.11 ? .58 : measured;
+    const power=measured<.11 ? .30 : measured;
     if(this.world.launch(power)) {
       this.watch.launch(power);this.audio.chime('launch');
     }
@@ -150,6 +150,11 @@ class BrinehookCabinet {
     put('score',String(w.points).padStart(6,'0').replace(/\B(?=(\d{3})+(?!\d))/g,','));
     put('ball-id','Ball '+w.ballNumber+' / 3');put('best',Math.max(w.best,w.points).toLocaleString('en-US'));
     put('chain','×'+w.chain);put('ships',String(w.rescues));put('lamp-count',count+' / 3');
+    const chartState=count+'/'+w.rescues+'/'+Math.ceil(w.beaconTime);
+    if(this.chartState!==chartState) {
+      Engraving.harbourChart(e.approach.getContext('2d'),count,w.rescues,w.beaconTime);
+      this.chartState=chartState;
+    }
     for(let i=0;i<3;i++) {
       e['signal-'+i].classList.toggle('lit',w.lamps[i]);
       e['signal-'+i].setAttribute('aria-label',BrineTable.buoys[i].name+(w.lamps[i]?' lit':' unlit'));
@@ -196,4 +201,4 @@ class BrinehookCabinet {
   }
 }
 
-new BrinehookCabinet();
+const station = new BrinehookCabinet();

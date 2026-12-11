@@ -70,7 +70,8 @@ button:focus-visible,summary:focus-visible,#field:focus-visible {outline:3px sol
 .keys {display:flex;justify-content:space-between;gap:3px;margin:5% 0 0;font-size:clamp(8px,2.8cqw,12px);color:#374d46}
 .keys div {display:flex;align-items:center;gap:3px}
 kbd {font:inherit;font-weight:bold;border:1px solid #9d947b;padding:.12em .28em;border-radius:3px;background:#efe5c8;box-shadow:0 1px #978b70}
-details {margin-top:auto;padding-top:4%;position:relative;font-size:clamp(10px,3.5cqw,15px)}
+#approach {display:block;width:100%;height:auto;margin:auto 0 0}
+details {padding-top:1.8%;position:relative;font-size:clamp(10px,3.5cqw,15px)}
 summary {width:fit-content;color:#6c543d;font-style:italic;font-family:Georgia,serif}
 details[open] {position:absolute;z-index:2;bottom:8%;left:6%;right:6%;padding:5%;background:#f4e6c5;border:1px solid #9e845e;box-shadow:0 5px 14px #2b35364d;font-family:Georgia,serif;line-height:1.28}
 details[open] summary {font-weight:bold}
@@ -86,10 +87,10 @@ details[open] p {margin:.7em 0 0}
 .slip p:not(.label) {font:italic 16px/1.4 Georgia,serif}.slip button {padding:.6em 1.1em}
 @media (max-aspect-ratio: 4/5) {
   body {place-items:start center}
-  .machine {width:min(98vw,690px);margin:5px 0;grid-template-columns:1fr;padding:3px}
+  .machine {width:min(calc(100% - 12px),690px);margin:5px 0;grid-template-columns:minmax(0,1fr);padding:3px}
   .table {width:100%}.console {container-type:normal;padding:5px}
   .folio {display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:13px}
-  .mast,.keys,details,.telegraph {display:none}.orders,.utilities {margin:0}
+  .mast,.keys,details,.telegraph,#approach {display:none}.orders,.utilities {margin:0}
   .meter {align-self:center}#score {font-size:clamp(23px,7vw,40px)}
   #launch {align-self:center}.utilities {gap:8px}.orders {padding:4px 0}
   .signal-row {margin:9px 0}.signal span {width:22px}#order {font-size:12px;margin:5px 0}

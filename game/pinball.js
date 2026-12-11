@@ -18,6 +18,7 @@ class PinballPhysics {
     this.traceTime = 0;
     this.bumpTimers.fill(0);
     this.slingTimers.fill(0);
+    this.slingVolley = 0;
   }
 
   launch(power) {
@@ -92,9 +93,12 @@ class PinballPhysics {
     BrineTable.slings.forEach((poly,side) => {
       for (let i=0;i<poly.length;i++) {
         const hit = this.contact(...poly[i], ...poly[(i+1)%poly.length], 3.5, 0.65);
-        if (hit && hit.impact < -35 && this.slingTimers[side] <= 0) {
+        // Only the long face trips the coil. After three consecutive kicks the
+        // rubber stays passive until a new shot, so the two slings cannot farm points.
+        if (i===0 && hit && hit.impact < -55 && this.slingTimers[side] <= 0 && this.slingVolley<3) {
           b.vx += hit.nx*160; b.vy += hit.ny*160;
           this.slingTimers[side] = 0.13;
+          this.slingVolley++;
           this.emit('sling', side);
         }
       }
@@ -106,6 +110,7 @@ class PinballPhysics {
         const kick = Math.max(95,370-outward);
         b.vx += hit.nx*kick; b.vy += hit.ny*kick;
         this.bumpTimers[i] = 0.12;
+        this.slingVolley = 0;
         this.emit('buoy',i);
       }
     });
@@ -113,6 +118,7 @@ class PinballPhysics {
       const ex = f.x+f.length*Math.cos(f.angle), ey = f.y+f.length*Math.sin(f.angle);
       const hit = this.contact(f.x,f.y,ex,ey,9,0.45,f);
       if (hit && f.held && Math.abs(f.omega)>1 && hit.ny<0 && hit.impact < -35) {
+        this.slingVolley = 0;
         this.emit('bat',f.side);
       }
     }

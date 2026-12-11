@@ -17,6 +17,7 @@ class PlayfieldRenderer {
     this.flash=[0,0,0];
     this.rampGlow=[0,0];
     this.shake=0;
+    this.pennant=null;
   }
 
   paintHardware(c) {
@@ -129,7 +130,14 @@ class PlayfieldRenderer {
     for (const side of [-1,1]) circle(c,side*31,0,2.2,'#e9ce96','#233c41',.7);
     const y=radius+15;
     c.fillStyle='#133139';c.fillRect(-28,y-6,56,12);
-    label(c,p.name.toUpperCase(),0,y,9,lit?'#ffe6a1':'#e5ddbd');c.restore();
+    label(c,p.name.toUpperCase(),0,y,9,lit?'#ffe6a1':'#e5ddbd');
+    if(lit) {
+      for(let j=0;j<8;j++) {
+        const a=j*Math.PI/4-Math.PI/2;
+        circle(c,Math.cos(a)*(radius+4),Math.sin(a)*(radius+4),1.7,'#fff1bb');
+      }
+    }
+    c.restore();
   }
 
   bat(c,f) {
@@ -165,12 +173,32 @@ class PlayfieldRenderer {
 
   event(kind,index,value,world) {
     if (kind==='buoy') this.flash[index]=1;
-    if (kind==='ramp') this.rampGlow[index]=1;
+    const isRamp=kind==='ramp' || kind==='rescue';
+    if (isRamp) this.rampGlow[index]=1;
+    if (kind==='rescue') this.pennant={t:0,value};
     if (kind==='nudge') this.shake=1;
-    if (kind==='buoy' || kind==='ramp') {
+    if (kind==='buoy' || isRamp) {
       const p=kind==='buoy'?BrineTable.buoys[index]:BrineTable.ramps[index];
       this.ripples.push({x:world.ball.x,y:world.ball.y,t:0,text:'+'+value.toLocaleString('en-US'),color:p.color||p.tint});
     }
+  }
+
+  rescuePennant(c,dt) {
+    const p=this.pennant;
+    if(!p) return;
+    p.t+=dt;
+    if(p.t>2.55) {this.pennant=null;return;}
+    const {path,label,line}=Engraving;
+    c.save();c.globalAlpha=Math.max(0,Math.min(1,p.t*8,(2.55-p.t)*3));
+    c.translate(286,458-Math.max(0,1-p.t*5)*8);
+    path(c,'M -121,-5 L -90,-9 91,-9 121,-5 108,5 120,17 84,13 -84,13 -120,17 -108,5 Z','#ba6850','#213c40',2);
+    path(c,'M -91,-14 Q 0,-24 91,-14 L 91,15 Q 0,6 -91,15 Z','#f3d99f','#855b40',2);
+    line(c,[[-86,-10],[-56,-13],[-29,-15]],'#b78253',1);
+    line(c,[[29,-15],[56,-13],[86,-10]],'#b78253',1);
+    label(c,'S H I P   H O M E',0,-2,14,'#25413e');
+    path(c,'M -49,13 Q 0,8 49,13 L 43,29 -43,29 Z','#193c40','#c7ad76',1.3);
+    label(c,'+'+p.value.toLocaleString('en-US'),0,21,12,'#f6d698');
+    c.restore();
   }
 
   draw(game,dt) {
@@ -181,9 +209,11 @@ class PlayfieldRenderer {
     if(this.shake) c.translate(Math.sin(w.time*102)*2.5*this.shake,0);
     c.drawImage(this.plate,0,0,620,800);
     if(w.beaconTime>0) {
-      c.save();c.globalAlpha=.36+.12*Math.cos(w.time*4);
-      path(c,'M 286,309 L 31,182 L 30,276 L 286,315 Z','#ffe49c');
-      path(c,'M 286,309 L 524,225 L 526,296 L 286,315 Z','#ffe49c');c.restore();
+      c.save();c.beginPath();c.rect(38,65,492,354);c.clip();
+      c.translate(286,312);c.rotate(.13*Math.sin(w.time*1.9));
+      const light=Engraving.linear(c,-255,0,245,0,[[0,'#ffda7a54'],[.48,'#fff2b3a6'],[1,'#ffdf7940']]);
+      path(c,'M 0,-4 L -263,-130 L -260,-37 L 0,4 Z',light);
+      path(c,'M 0,-4 L 250,-86 L 250,-17 L 0,4 Z',light);c.restore();
     }
     BrineTable.buoys.forEach((p,i)=>{
       this.flash[i]=Math.max(0,this.flash[i]-dt*3);
@@ -203,6 +233,7 @@ class PlayfieldRenderer {
     label(c,isLit?'B E A C O N   L I T':'B E A C O N   R U N',286,517,10,isLit?'#ffe09a':'#eddbb0');
     w.lamps.forEach((v,i)=>{circle(c,269+i*17,537,4.7,v?BrineTable.buoys[i].color:'#233f44','#c8ac79',1.1);});
     for (const f of world.flippers) this.bat(c,f);
+    this.rescuePennant(c,dt);
     const power=game.power();
     const start=704+power*20;
     for(let i=0;i<8;i++){

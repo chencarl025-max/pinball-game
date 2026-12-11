@@ -75,7 +75,7 @@ const Engraving = (() => {
 
   function sea(c) {
     const rand=seeded(1706);
-    c.fillStyle='#377970';c.fillRect(22,409,521,283);
+    c.fillStyle=linear(c,0,405,0,757,[[0,'#377970'],[.55,'#356b69'],[1,'#163d46']]);c.fillRect(22,409,521,350);
     for(let i=0;i<82;i++) {
       const x=20+rand()*525,y=411+rand()*112,len=5+rand()*32;
       line(c,[[x,y],[x+len,y-rand()*1.5]],i%3?'#a3b79a':'#244f53',.65+rand()*.65);
@@ -161,5 +161,37 @@ const Engraving = (() => {
     for(const [x,y] of [[14,14],[606,14],[14,784],[606,784],[14,381],[606,381]]) screw(c,x,y,4.1);
   }
 
-  return { ink, cream, brass, line, path, circle, label, linear, screw, plate };
+  function harbourChart(c,lamps,rescues,beacon) {
+    c.save();c.clearRect(0,0,540,144);c.scale(2,2);
+    const pen='#6c725e',light='#b1a789';
+    line(c,[[2,10],[267,10]],light,.65);
+    for(let i=0;i<=26;i++) line(c,[[4+i*10,10],[4+i*10,10+(i%5?2.5:5)]],light,.65);
+    for(let j=0;j<3;j++) {
+      const y=48+j*5;
+      for(let i=0;i<16;i++) {
+        const x=4+i*16+(j%2)*5;
+        path(c,'M '+x+','+y+' q 4,2 8,-1 q 2,1 4,0',null,light,.65);
+      }
+    }
+    const shipX=32+lamps*51+(beacon>0?12*(1-beacon/30):0);
+    c.save();c.translate(shipX,44);
+    path(c,'M -17,-1 L 16,-1 10,4 -11,4 Z',pen);
+    path(c,'M -1,-23 L -1,-3 -13,-3 Z','#b56d50',pen,.7);
+    path(c,'M 2,-19 L 13,-4 2,-4 Z','#e8d6ab',pen,.8);
+    line(c,[[0,-25],[0,0]],pen,.9);c.restore();
+    for (let i=0;i<3;i++) {
+      const x=77+51*i,y=44-(i%2)*3;
+      circle(c,x,y,2.5,i<lamps?'#b76749':light);
+      line(c,[[x-4,y+2],[x+4,y+2]],pen,.7);
+    }
+    path(c,'M 222,48 Q 230,41 238,43 L 245,39 266,44 266,49 Z',pen);
+    path(c,'M 242,40 L 245,22 251,22 254,40 Z','#e9d5a8',pen,1);
+    path(c,'M 243,31 L 253,31 252,35 242,35 Z','#ad694b');
+    path(c,'M 242,22 L 248,16 254,22 Z',pen);
+    label(c,'OPEN SEA',4,65,6.8,pen,'left');
+    label(c,rescues>0?'BRINEHOOK  ·  '+rescues+' HOME':'BRINEHOOK HARBOUR',266,65,6.8,pen,'right');
+    c.restore();
+  }
+
+  return { ink, cream, brass, line, path, circle, label, linear, screw, plate, harbourChart };
 })();
