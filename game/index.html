@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#112a31">
+  <link rel="icon" href="data:,">
+  <title>Last Light at Brinehook · Pinball</title>
+  <link rel="stylesheet" href="cabinet.css">
+</head>
+<body>
+  <main class="machine" aria-label="Last Light at Brinehook pinball">
+    <section class="table" aria-label="Pinball playfield">
+      <canvas id="field" width="620" height="800" aria-label="Two flippers below three signal buoys and two return ramps">This game uses a 2D canvas.</canvas>
+    </section>
+    <aside class="console" aria-label="Lighthouse keeper's instruments">
+      <header><p class="label">Brinehook Light Station</p><h1>Last Light</h1></header>
+      <section aria-label="Score"><p class="label">Score</p><output id="score">000,000</output></section>
+      <p id="order" aria-live="polite">Launch the ball.</p>
+      <button type="button" id="launch">Launch ball</button>
+    </aside>
+  </main>
+</body>
+</html>
