@@ -46,9 +46,14 @@ class StationSound {
       this.tone(note*2.72,note*2.69,.13,'sine',.095);
     }
     if (event==='climb') this.tone(130,545,.24,'sine',.18);
+    if (event==='fog') {
+      this.tone(98,97,.83,'triangle',.17,.12);
+      this.tone(146.83,145.8,.72,'sine',.12,.22);
+    }
     if (event==='ramp' || event==='rescue') {
       const notes=event==='rescue'?[293.66,369.99,440,587.33,739.99]:[293.66,440,587.33];
       notes.forEach((f,i)=>this.tone(f,f,.34,'triangle',.20,i*.084));
+      if(event==='rescue') this.tone(587.33,587.33,.88,'sine',.15,.42);
     }
     if (event==='drain') { this.tone(146.8,110,.37,'sine',.28); this.tone(110,73.4,.45,'triangle',.18,.13); }
     if (event==='nudge') this.tone(83,39,.14,'triangle',.32);

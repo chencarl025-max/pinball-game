@@ -13,6 +13,7 @@ class PlayfieldRenderer {
     back.scale(this.scale,this.scale);
     Engraving.plate(back);
     this.paintHardware(back);
+    this.harbour=new HarbourWeather();
     this.ripples=[];
     this.flash=[0,0,0];
     this.rampGlow=[0,0];
@@ -109,9 +110,9 @@ class PlayfieldRenderer {
     const pulse=this.flash[i], radius=p.r;
     c.save();c.translate(p.x,p.y);
     if (lit || pulse>0) {
-      const halo=c.createRadialGradient(0,0,18,0,0,52+pulse*10);
-      halo.addColorStop(0,p.color+'99');halo.addColorStop(1,p.color+'00');
-      circle(c,0,0,52+pulse*10,halo);
+      const halo=c.createRadialGradient(0,0,18,0,0,61+pulse*10);
+      halo.addColorStop(0,p.color+'e6');halo.addColorStop(.50,p.color+'66');halo.addColorStop(1,p.color+'00');
+      circle(c,0,0,61+pulse*10,halo);
     }
     circle(c,2,6,radius+7,'#071e28b8');circle(c,0,0,radius+6,'#172f36','#c7ae81',1.5);
     circle(c,0,0,radius+2,p.color,'#101f26',2);
@@ -121,8 +122,9 @@ class PlayfieldRenderer {
       line(c,[[Math.cos(a)*r,Math.sin(a)*r],[Math.cos(a)*(r-3.8),Math.sin(a)*(r-3.8)]],'#c8b78c',1.2);
     }
     const enamel=c.createRadialGradient(-7,-10,1,0,1,25);
-    enamel.addColorStop(0,lit||pulse ? '#fff2c5' : p.color);
-    enamel.addColorStop(.56,p.color);enamel.addColorStop(1,['#8b4238','#a77235','#39746d'][i]);
+    enamel.addColorStop(0,lit||pulse ? '#fff8d4' : ['#bd8571','#c4a373','#81a69c'][i]);
+    enamel.addColorStop(.56,lit||pulse ? p.color : ['#865349','#8f754e','#52746e'][i]);
+    enamel.addColorStop(1,['#733e39','#816032','#345c59'][i]);
     circle(c,0,-1,23,enamel,'#e6c891',1.4);
     circle(c,0,-1,18.6,null,'#263e4199',1.2);
     circle(c,0,-1,15.9,null,'#fff2c099',.85);
@@ -171,33 +173,31 @@ class PlayfieldRenderer {
     circle(c,x-3.1,y-4.3,1.8,'#fffdf0');
   }
 
-  event(kind,index,value,world) {
+  event(kind,index,value,world,rescueAge=null) {
     if (kind==='buoy') this.flash[index]=1;
-    const isRamp=kind==='ramp' || kind==='rescue';
-    if (isRamp) this.rampGlow[index]=1;
-    if (kind==='rescue') this.pennant={t:0,value};
+    if (kind==='ramp') this.rampGlow[index]=1;
     if (kind==='nudge') this.shake=1;
-    if (kind==='buoy' || isRamp) {
+    if (value>0 && (kind==='buoy' || kind==='ramp')) {
       const p=kind==='buoy'?BrineTable.buoys[index]:BrineTable.ramps[index];
+      if(rescueAge!==null) this.pennant={t:0,value,shot:p,fogAtHit:this.harbour.fogPressure(rescueAge)};
       this.ripples.push({x:world.ball.x,y:world.ball.y,t:0,text:'+'+value.toLocaleString('en-US'),color:p.color||p.tint});
     }
   }
 
-  rescuePennant(c,dt) {
+  rescuePennant(c) {
     const p=this.pennant;
     if(!p) return;
-    p.t+=dt;
-    if(p.t>2.55) {this.pennant=null;return;}
-    const {path,label,line}=Engraving;
-    c.save();c.globalAlpha=Math.max(0,Math.min(1,p.t*8,(2.55-p.t)*3));
-    c.translate(286,458-Math.max(0,1-p.t*5)*8);
-    path(c,'M -121,-5 L -90,-9 91,-9 121,-5 108,5 120,17 84,13 -84,13 -120,17 -108,5 Z','#ba6850','#213c40',2);
-    path(c,'M -91,-14 Q 0,-24 91,-14 L 91,15 Q 0,6 -91,15 Z','#f3d99f','#855b40',2);
-    line(c,[[-86,-10],[-56,-13],[-29,-15]],'#b78253',1);
-    line(c,[[29,-15],[56,-13],[86,-10]],'#b78253',1);
-    label(c,'S H I P   H O M E',0,-2,14,'#25413e');
-    path(c,'M -49,13 Q 0,8 49,13 L 43,29 -43,29 Z','#193c40','#c7ad76',1.3);
-    label(c,'+'+p.value.toLocaleString('en-US'),0,21,12,'#f6d698');
+    const {path,label,line,circle}=Engraving;
+    c.save();c.globalAlpha=Math.max(0,Math.min(1,p.t*7,(4.2-p.t)*3));
+    c.translate(286,480-Math.max(0,1-p.t*4)*10);
+    path(c,'M -142,-14 L -99,-17 99,-17 142,-14 128,0 139,14 99,10 -99,10 -139,14 -128,0 Z','#bd644c','#213c40',2.5);
+    path(c,'M -106,-23 Q 0,-32 106,-23 L 106,16 Q 0,9 -106,16 Z','#fae2a6','#7c5639',2.5);
+    line(c,[[-99,-18],[-62,-21],[-30,-22]],'#b17b4f',1);
+    line(c,[[30,-22],[62,-21],[99,-18]],'#b17b4f',1);
+    label(c,'SHIP SAVED',0,-3,25,'#22403e','center',true);
+    for(const x of [-87,87]) circle(c,x,-3,2.5,'#b06442');
+    path(c,'M -52,14 Q 0,10 52,14 L 46,37 -46,37 Z','#183b41','#daac6b',1.5);
+    label(c,'+'+p.value.toLocaleString('en-US'),0,25,16,'#ffe1a3');
     c.restore();
   }
 
@@ -205,35 +205,34 @@ class PlayfieldRenderer {
     const c=this.c, w=game.watch, world=game.world;
     const {line,path,label,circle}=Engraving;
     this.shake=Math.max(0,this.shake-dt*4);
+    if(this.pennant && (this.pennant.t+=dt)>=4.2) this.pennant=null;
     c.save();
     if(this.shake) c.translate(Math.sin(w.time*102)*2.5*this.shake,0);
     c.drawImage(this.plate,0,0,620,800);
-    if(w.beaconTime>0) {
-      c.save();c.beginPath();c.rect(38,65,492,354);c.clip();
-      c.translate(286,312);c.rotate(.13*Math.sin(w.time*1.9));
-      const light=Engraving.linear(c,-255,0,245,0,[[0,'#ffda7a54'],[.48,'#fff2b3a6'],[1,'#ffdf7940']]);
-      path(c,'M 0,-4 L -263,-130 L -260,-37 L 0,4 Z',light);
-      path(c,'M 0,-4 L 250,-86 L 250,-17 L 0,4 Z',light);c.restore();
-    }
     BrineTable.buoys.forEach((p,i)=>{
       this.flash[i]=Math.max(0,this.flash[i]-dt*3);
       this.buoy(c,p,i,w.lamps[i],w.time);
     });
     for (const r of BrineTable.ramps) {
       this.rampGlow[r.side]=Math.max(0,this.rampGlow[r.side]-dt);
-      if (w.beaconTime>0 || this.rampGlow[r.side] || world.route===r && world.motion==='ramp') {
+      if (w.beam?.target===r || this.rampGlow[r.side] || world.route===r && world.motion==='ramp') {
         for(let i=0;i<13;i++) {
           const s=(i/13+w.time*.36)%1*r.track.length, p=BrineTable.pointOn(r.track,s);
           circle(c,p.x,p.y,2.5,'#ffe4a1');
         }
       }
     }
-    const isLit=w.beaconTime>0;
-    path(c,'M 207,516 L 226,505 346,505 365,516 346,528 226,528 Z','#183a40','#b29d71',1.1);
-    label(c,isLit?'B E A C O N   L I T':'B E A C O N   R U N',286,517,10,isLit?'#ffe09a':'#eddbb0');
-    w.lamps.forEach((v,i)=>{circle(c,269+i*17,537,4.7,v?BrineTable.buoys[i].color:'#233f44','#c8ac79',1.1);});
+    this.harbour.tide(c,w);
+    this.harbour.draw(c,w,this.pennant);
+    this.harbour.tideMarker(c,w);
+    if(!this.pennant || w.beaconTime>0) {
+      const live=w.beaconTime>0;
+      path(c,'M 199,517 L 216,504 356,504 373,517 356,530 216,530 Z','#183a40',live?'#ffd886':'#b29d71',1.3);
+      label(c,live?'FOG WATCH · '+Math.ceil(w.beaconTime)+'s':'B E A C O N   R U N',286,517,live?14:10,live?'#ffe7a4':'#eddbb0');
+      w.lamps.forEach((v,i)=>{circle(c,269+i*17,539,4.7,v?BrineTable.buoys[i].color:'#233f44','#c8ac79',1.1);});
+    }
     for (const f of world.flippers) this.bat(c,f);
-    this.rescuePennant(c,dt);
+    if(w.beaconTime===0) this.rescuePennant(c);
     const power=game.power();
     const start=704+power*20;
     for(let i=0;i<8;i++){

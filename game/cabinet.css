@@ -53,6 +53,19 @@ h1 span {display:block;padding:.15em 0 0 .05em;color:var(--red);font:italic norm
 .signal small {font-weight:bold;font-size:clamp(8px,2.8cqw,12px);text-transform:uppercase;letter-spacing:.07em}
 #order {margin:4% 0 4%;min-height:2.35em;font:clamp(13px,4.65cqw,20px)/1.22 "Baskervville",Georgia,serif;color:#243f3d}
 .voyage {color:#5c5e4d}.voyage b {color:var(--ink)}
+#search-call {display:flex;align-items:center;justify-content:space-between;gap:.5em;margin:3% 0;padding:2.5% 4%;color:#fff0bd;background:#244548;border-left:3px solid #c48c48}
+#search-call[hidden] {display:none}
+#search-call div,.tide-dial div {display:grid;gap:.12em}
+#search-call small,.tide-dial small {font:700 clamp(8px,2.65cqw,12px)/1.1 Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.12em}
+#aim-target {font:bold clamp(16px,6.3cqw,29px)/1.08 Georgia,serif}
+#seconds {font:bold clamp(20px,8.3cqw,36px)/1 Menlo,Consolas,monospace;color:#ffdd83}
+.tide-dial {display:flex;align-items:center;gap:3%;border-bottom:1px solid #a18a65;padding:2.8% 0;line-height:1}
+.tide-dial small {color:#526c60}
+.tide-dial strong {font:bold clamp(12px,4.15cqw,18px)/1.1 Georgia,serif;color:#24534e}
+#tide-arrow {display:grid;place-items:center;border:1px solid #46746a;border-radius:50%;width:1.5em;height:1.5em;font:bold clamp(13px,4.8cqw,20px) Georgia,serif;color:#41695e}
+.tide-dial .turn {margin-left:auto;text-align:right}
+#tide-turn {font:bold clamp(10px,3.35cqw,15px)/1.12 Menlo,Consolas,monospace}
+.log-stamp {border-block:1px dashed #96744f;padding:.5em 0;color:#8a4835;font-weight:bold}
 .telegraph {display:flex;align-items:center;min-height:2.65em;margin:2% 0;font-weight:bold;font-size:clamp(9px,3.1cqw,13px);text-transform:uppercase;letter-spacing:.02em;color:#75442e}
 .telegraph i {background:#bf684c;flex:none}
 button,summary {cursor:pointer}
@@ -73,7 +86,7 @@ kbd {font:inherit;font-weight:bold;border:1px solid #9d947b;padding:.12em .28em;
 #approach {display:block;width:100%;height:auto;margin:auto 0 0}
 details {padding-top:1.8%;position:relative;font-size:clamp(10px,3.5cqw,15px)}
 summary {width:fit-content;color:#6c543d;font-style:italic;font-family:Georgia,serif}
-details[open] {position:absolute;z-index:2;bottom:8%;left:6%;right:6%;padding:5%;background:#f4e6c5;border:1px solid #9e845e;box-shadow:0 5px 14px #2b35364d;font-family:Georgia,serif;line-height:1.28}
+details[open] {position:absolute;z-index:2;bottom:8%;left:6%;right:6%;max-height:82%;overflow:auto;padding:5%;background:#f4e6c5;border:1px solid #9e845e;box-shadow:0 5px 14px #2b35364d;font-family:Georgia,serif;line-height:1.28}
 details[open] summary {font-weight:bold}
 details[open] p {margin:.7em 0 0}
 .utilities {border-top:1px solid #ae9977;display:flex;justify-content:space-between;align-items:center;margin-top:3.5%;padding-top:1.5%}
@@ -94,5 +107,6 @@ details[open] p {margin:.7em 0 0}
   .meter {align-self:center}#score {font-size:clamp(23px,7vw,40px)}
   #launch {align-self:center}.utilities {gap:8px}.orders {padding:4px 0}
   .signal-row {margin:9px 0}.signal span {width:22px}#order {font-size:12px;margin:5px 0}
+  .tide-dial {font-size:12px}.tide-dial small,#search-call small {font-size:8px}
 }
 @media (prefers-reduced-motion:reduce) { * {scroll-behavior:auto} }

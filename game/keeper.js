@@ -20,16 +20,17 @@ class BrinehookCabinet {
 
   onBallContact(kind,index=0) {
     const w=this.watch;
-    let value=0, sound=kind;
+    if (kind==='crest') { this.audio.chime('ramp'); return; }
+    const before=w.rescues, remaining=w.beaconTime;
+    let value=0;
     if (kind==='buoy') value=w.hitBuoy(index);
     if (kind==='sling' && !w.tilt) w.award(25*w.chain);
-    if (kind==='ramp') {
-      const rescue=w.beaconTime>0;
-      value=w.runRamp(index); if(rescue && value) sound='rescue';
-    }
+    if (kind==='ramp') value=w.runRamp(index);
     if(kind==='drain') w.drain();
-    if(kind!=='bat') this.audio.chime(sound,index);
-    this.view.event(sound,index,value,this.world);
+    const rescued=w.rescues>before;
+    if(kind!=='bat') this.audio.chime(rescued?'rescue':kind==='ramp'?'climb':kind,index);
+    if(remaining===0 && w.beaconTime>0) this.audio.chime('fog');
+    this.view.event(kind,index,value,this.world,rescued ? 30-remaining : null);
   }
 
   flip(side,down,source) {
@@ -75,7 +76,7 @@ class BrinehookCabinet {
   restart() {
     if(this.watch.phase!=='over') return;
     this.clearInputs();this.watch.begin();this.world.resetBall();
-    this.view.ripples=[];this.paused=false;this.drawInstruments();
+    this.view.ripples=[];this.view.pennant=null;this.paused=false;this.drawInstruments();
   }
 
   bindControls() {
@@ -146,21 +147,33 @@ class BrinehookCabinet {
   drawInstruments() {
     const w=this.watch,e=this.el,charge=this.power(),over=w.phase==='over';
     const put=(id,text)=>{if(e[id].textContent!==text) e[id].textContent=text;};
-    const count=w.lamps.filter(Boolean).length, live=w.beaconTime>0;
+    const count=w.lamps.filter(Boolean).length, beam=w.beam;
     put('score',String(w.points).padStart(6,'0').replace(/\B(?=(\d{3})+(?!\d))/g,','));
     put('ball-id','Ball '+w.ballNumber+' / 3');put('best',Math.max(w.best,w.points).toLocaleString('en-US'));
     put('chain','×'+w.chain);put('ships',String(w.rescues));put('lamp-count',count+' / 3');
-    const chartState=count+'/'+w.rescues+'/'+Math.ceil(w.beaconTime);
+    const docking=this.view.pennant ? Math.min(1,this.view.pennant.t/3) : null;
+    const chartState=count+'/'+w.rescues+'/'+Math.ceil(w.beaconTime)+'/'+(docking===null?'sea':Math.round(docking*24));
     if(this.chartState!==chartState) {
-      Engraving.harbourChart(e.approach.getContext('2d'),count,w.rescues,w.beaconTime);
+      Engraving.harbourChart(e.approach.getContext('2d'),count,w.rescues,w.beaconTime,docking,w.stamps);
       this.chartState=chartState;
     }
     for(let i=0;i<3;i++) {
       e['signal-'+i].classList.toggle('lit',w.lamps[i]);
       e['signal-'+i].setAttribute('aria-label',BrineTable.buoys[i].name+(w.lamps[i]?' lit':' unlit'));
     }
-    put('order',live?'The beacon is lit. Shoot either ramp to bring a ship into port.':'Light all three buoys. Take either ramp to guide a ship home.');
-    put('window',live?'Beacon · '+Math.ceil(w.beaconTime)+'s':'Beacon unlit');
+    e.order.hidden=Boolean(beam);
+    e['search-call'].hidden=!beam;
+    if(beam) {
+      put('aim-label',beam.turn<1?'Lantern turning':'Follow the beam');
+      put('aim-target',BrineTable.shotName(beam.target));
+      put('seconds',Math.ceil(w.beaconTime)+'s');
+    } else put('order',docking!==null?'Ship safely in port. A new seal for the keeper’s log.':'Light all three buoys to call a ship through the fog.');
+    put('window',beam?'Search in progress':docking!==null?'Ship moored':'Beacon unlit');
+    const east=w.highTideSide===1;
+    put('tide-arrow',east?'↘':'↗');put('tide-phase',east?'Ebb tide':'Flood tide');
+    put('tide-shot',BrineTable.ramps[w.highTideSide].name+' ramp ×2');
+    put('tide-turn',Math.ceil(20-w.seaClock%20)+'s');
+    put('ledger','Keeper’s log · '+w.stamps+(w.stamps===1?' stamp':' stamps')+' · This watch saves for '+w.saveSeconds+'s');
     let notice='Ball at the spring';
     if(w.phase==='playing') notice=w.saveTime>0?'Ball save · '+Math.ceil(w.saveTime)+'s':w.chainTime>0?'Alternate ramps · '+Math.ceil(w.chainTime)+'s':'Watch under way';
     if(w.notice) notice=w.notice.text;

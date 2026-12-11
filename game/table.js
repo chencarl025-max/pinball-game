@@ -55,6 +55,11 @@ const BrineTable = (() => {
     { name:'West', side:0, x:145, y:427, tint:'#ff8b65', track:makeTrack(outerRamp) },
     { name:'East', side:1, x:427, y:427, tint:'#78d8c8', track:makeTrack(mirror(outerRamp)) }
   ];
+  // Neighbouring stops follow the lantern's sweep from east to west.
+  const beamStops = [ramps[1], buoys[2], buoys[1], buoys[0], ramps[0]];
+  function shotName(target) {
+    return target.name + (target.side === undefined ? ' buoy' : ' ramp');
+  }
   const shooter = makeTrack([[568,693],[568,358],[566,192],[551,126],[519,78],
     [471,44],[419,29],[353,27],[289,36],[226,55],[178,86],[155,123]]);
   function flippers() {
@@ -64,5 +69,5 @@ const BrineTable = (() => {
       angle:side ? Math.PI-0.41 : 0.41, omega:0, held:false
     }));
   }
-  return { width, height, ballRadius, rails, slings, buoys, ramps, shooter, flippers, pointOn, mirror };
+  return { width, height, ballRadius, rails, slings, buoys, ramps, beamStops, shotName, shooter, flippers, pointOn, mirror };
 })();

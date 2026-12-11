@@ -3,8 +3,17 @@
 class LightStationWatch {
   constructor() {
     this.best = 0;
+    this.stamps = 0;
     try { this.best = Number(localStorage.getItem('brinehook.high-water.v1')) || 0; } catch {}
     this.begin();
+  }
+
+  readStamps() {
+    try {
+      const saved = Number(localStorage.getItem('brinehook.keeper-stamps.v1'));
+      if (Number.isSafeInteger(saved) && saved > 0) return saved;
+    } catch {}
+    return 0;
   }
 
   begin() {
@@ -16,6 +25,9 @@ class LightStationWatch {
     this.chainTime = 0;
     this.lastRamp = -1;
     this.beaconTime = 0;
+    this.seaClock = 0;
+    this.stamps = Math.max(this.stamps, this.readStamps());
+    this.saveSeconds = 7 + Math.min(3, this.stamps);
     this.notice = null;
     this.heat = 0;
     this.tilt = 0;
@@ -33,7 +45,7 @@ class LightStationWatch {
 
   launch(power) {
     this.phase = 'playing';
-    this.saveTime = this.saveSpent ? 0 : 7;
+    this.saveTime = this.saveSpent ? 0 : this.saveSeconds;
     this.signal(power>.82 ? 'Deep-water launch' : 'Watch under way');
   }
 
@@ -42,15 +54,51 @@ class LightStationWatch {
     return points;
   }
 
+  get highTideSide() {
+    return Math.floor(this.seaClock / 20) % 2;
+  }
+
+  get waterLevel() {
+    return (1 - Math.cos(Math.PI * this.seaClock / 20)) / 2;
+  }
+
+  // The scorekeeper and the lantern use the same stop and the same travel time.
+  // A passing beam cannot collect a rescue before it settles on its new target.
+  get beam() {
+    if (this.beaconTime <= 0) return null;
+    const stops = BrineTable.beamStops;
+    const elapsed = Math.max(0, 30 - this.beaconTime);
+    const slot = Math.min(stops.length - 1, Math.floor(elapsed / 6));
+    const index = (slot + this.rescues) % stops.length;
+    const turn = slot === 0 ? 1 : Math.min(1, (elapsed - 6 * slot) / .45);
+    return { target: stops[index], from: stops[(index + stops.length - 1) % stops.length], turn };
+  }
+
+  collectRescue(target, multiplier) {
+    const beam = this.beam;
+    if (!beam || beam.target !== target || beam.turn < 1) return 0;
+    const points = this.award(9000 * multiplier);
+    this.rescues++;
+    this.beaconTime = 0;
+    this.lamps.fill(false);
+    this.stamps = Math.min(Number.MAX_SAFE_INTEGER, Math.max(this.stamps, this.readStamps()) + 1);
+    try { localStorage.setItem('brinehook.keeper-stamps.v1', String(this.stamps)); } catch {}
+    this.signal('Ship saved  +' + points.toLocaleString('en-US'), 3.4);
+    return points;
+  }
+
   hitBuoy(index) {
     if (this.tilt>0) return 0;
+    const buoy = BrineTable.buoys[index];
+    const rescue = this.collectRescue(buoy, this.chain);
+    if (rescue) return rescue;
     const fresh = !this.lamps[index];
     this.lamps[index] = true;
     const value = this.award((fresh ? 500 : 200)*this.chain);
     if (this.lamps.every(Boolean) && this.beaconTime<=0) {
       this.beaconTime = 30;
-      this.signal('Beacon lit · shoot either ramp',2.8);
-    } else this.signal(BrineTable.buoys[index].name + (fresh ? ' lit' : ' buoy') + '  +' + value);
+      this.signal('Three lamps lit · follow the beam', 2.8);
+    } else this.signal(buoy.name + (fresh ? ' lit' : ' buoy') + '  +' + value);
     return value;
   }
 
@@ -59,14 +107,13 @@ class LightStationWatch {
     this.chain = this.chainTime>0 && side!==this.lastRamp ? Math.min(5,this.chain+1) : 1;
     this.lastRamp = side;
     this.chainTime = 14;
-    const rescue = this.beaconTime>0;
-    const value = this.award((rescue ? 9000 : 1500)*this.chain);
-    if (rescue) {
-      this.rescues++;
-      this.beaconTime=0;
-      this.lamps.fill(false);
-      this.signal('Ship home  +' + value.toLocaleString('en-US'),3.0);
-    } else this.signal(BrineTable.ramps[side].name + ' return  +' + value.toLocaleString('en-US'),2.0);
+    const ramp = BrineTable.ramps[side];
+    const high = side === this.highTideSide;
+    const multiplier = this.chain * (high ? 2 : 1);
+    const rescue = this.collectRescue(ramp, multiplier);
+    if (rescue) return rescue;
+    const value = this.award(1500 * multiplier);
+    this.signal(ramp.name + (high ? ' high tide' : ' return') + '  +' + value.toLocaleString('en-US'), 2);
     return value;
   }
 
@@ -100,6 +147,7 @@ class LightStationWatch {
     this.time += dt;
     if (this.notice && this.time>=this.notice.until) this.notice=null;
     if (this.phase==='playing') {
+      this.seaClock += dt;
       this.saveTime=Math.max(0,this.saveTime-dt);
       this.beaconTime=Math.max(0,this.beaconTime-dt);
       if (this.beaconTime===0 && this.lamps.every(Boolean)) {

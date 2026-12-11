@@ -40,7 +40,7 @@ class PinballPhysics {
     Object.assign(this.ball, { x:p.x, y:p.y, vx:p.dx*this.trackSpeed, vy:p.dy*this.trackSpeed });
     if (ramp && !this.crest && this.travel > track.length*0.5) {
       this.crest = true;
-      this.emit('ramp', this.route.side);
+      this.emit('crest', this.route.side);
     }
     if (this.travel < end) return;
     this.motion = 'free';
@@ -135,7 +135,8 @@ class PinballPhysics {
       if (oldY >= ramp.y && b.y < ramp.y && Math.abs(b.x-ramp.x)<23 && b.vy < -135) {
         this.motion='ramp'; this.route=ramp; this.travel=0; this.crest=false;
         this.trackSpeed=Math.max(595,Math.min(880,Math.hypot(b.vx,b.vy)));
-        this.emit('climb',ramp.side);
+        // The mouth is the scoring switch. The tide or beam can turn before the crest.
+        this.emit('ramp',ramp.side);
         return;
       }
     }

@@ -44,7 +44,7 @@ const Engraving = (() => {
 
   function skyChart(c) {
     const rand=seeded(531);
-    c.fillStyle=linear(c,0,35,0,540,[[0,'#153946'],[.42,'#20515b'],[.8,'#467f7a'],[1,'#c6ae82']]);
+    c.fillStyle=linear(c,0,29,0,425,[[0,'#202e45'],[.32,'#4a5266'],[.61,'#a87575'],[.84,'#e69c77'],[1,'#efc68b']]);
     c.fillRect(10,10,536,725);
     c.save(); c.strokeStyle='#b6d0a043'; c.lineWidth=.7;
     for (let j=0;j<9;j++) {
@@ -58,9 +58,13 @@ const Engraving = (() => {
     c.restore();
     line(c,[[111,174],[167,131],[215,139],[242,106]],'#d7dbb05c',.9);
     [[111,174],[167,131],[215,139],[242,106]].forEach(([x,y])=>circle(c,x,y,2,'#dfdfb0'));
-    circle(c,398,118,25,'#e9cb8b');
-    c.save(); c.beginPath();c.arc(398,118,25,0,Math.PI*2);c.clip();
-    for(let i=0;i<8;i++) line(c,[[367,121+i*3],[403+Math.sin(i*1.5)*10,120+i*3]],'#729489',1.5);
+    path(c,'M 405,94 A 25,25 0 1,0 421,130 Q 393,133 405,94 Z','#e9d5a3');
+    for (const [x,y,w] of [[66,309,79],[343,331,109],[108,351,72],[371,370,68],[71,384,57]]) {
+      path(c,'M '+x+','+y+' q '+(w*.28)+',-5 '+(w*.55)+',-2 l '+(w*.45)+',2 q -28,3 -'+w+',0 Z','#f2c69c82');
+    }
+    circle(c,164,394,26,'#ffe1a0');
+    c.save(); c.beginPath();c.arc(164,394,26,0,Math.PI*2);c.clip();
+    for(let i=0;i<4;i++) line(c,[[132,392+i*4],[176+i*3,392+i*4]],'#e9a37d',1.5+i*.3);
     c.restore();
     for(const [x,y,s] of [[205,181,1],[352,115,.74],[359,286,.9],[220,280,.76],[366,301,.6]]) {
       c.save();c.translate(x,y);c.scale(s,s);
@@ -100,10 +104,7 @@ const Engraving = (() => {
   }
 
   function lighthouse(c) {
-    // The beam and tower are one composition; the beacon sits on the gallery floor.
-    path(c,'M 277,308 L 28,210 L 29,284 L 277,316 Z','#ffe2a341');
-    path(c,'M 277,308 L 28,210 M 277,316 L 29,284',null,'#f5dca773',1);
-    path(c,'M 298,309 L 518,243 L 518,283 L 298,316 Z','#ffd48b29');
+    // The working lantern is drawn over the printed tower at (286,312).
     path(c,'M 105,448 L 151,434 174,417 202,410 217,393 240,398 271,385 303,392 322,413 353,421 385,456 421,470 332,464 285,451 235,450 197,442 156,453 Z',ink,'#19383e',2);
     path(c,'M 177,418 L 203,410 217,393 240,398 271,385 304,393 319,410 295,404 276,398 265,403 247,406 223,402 213,411 Z','#ad9a71');
     for (const [x,y] of [[211,413],[228,416],[250,408],[271,406],[289,411],[313,420],[331,433]]) {
@@ -140,7 +141,9 @@ const Engraving = (() => {
       path(c,'M -7,-2 L -10,-18 -16,-2 Z','#db8060',ink,.8);
       c.restore();
     };
-    vessel(392,405,.77);vessel(172,397,.44);
+    vessel(185,401,.40);
+    path(c,'M 322,421 L 369,427 369,430 322,425 Z',ink);
+    for (const x of [339,357,368]) line(c,[[x,420+(x-339)*.12],[x,433+(x-339)*.12]],ink,2);
   }
 
   function plate(c) {
@@ -161,7 +164,7 @@ const Engraving = (() => {
     for(const [x,y] of [[14,14],[606,14],[14,784],[606,784],[14,381],[606,381]]) screw(c,x,y,4.1);
   }
 
-  function harbourChart(c,lamps,rescues,beacon) {
+  function harbourChart(c,lamps,rescues,beacon,docking,stamps) {
     c.save();c.clearRect(0,0,540,144);c.scale(2,2);
     const pen='#6c725e',light='#b1a789';
     line(c,[[2,10],[267,10]],light,.65);
@@ -173,7 +176,7 @@ const Engraving = (() => {
         path(c,'M '+x+','+y+' q 4,2 8,-1 q 2,1 4,0',null,light,.65);
       }
     }
-    const shipX=32+lamps*51+(beacon>0?12*(1-beacon/30):0);
+    const shipX=docking===null ? 32+lamps*51+(beacon>0?12*(1-beacon/30):0) : 189+47*docking;
     c.save();c.translate(shipX,44);
     path(c,'M -17,-1 L 16,-1 10,4 -11,4 Z',pen);
     path(c,'M -1,-23 L -1,-3 -13,-3 Z','#b56d50',pen,.7);
@@ -190,8 +193,16 @@ const Engraving = (() => {
     path(c,'M 242,22 L 248,16 254,22 Z',pen);
     label(c,'OPEN SEA',4,65,6.8,pen,'left');
     label(c,rescues>0?'BRINEHOOK  ·  '+rescues+' HOME':'BRINEHOOK HARBOUR',266,65,6.8,pen,'right');
+    if(docking!==null && docking>.36) {
+      c.save();c.translate(57,36);c.rotate(-.14);
+      c.globalAlpha=Math.min(.96,(docking-.36)*7);
+      circle(c,0,0,22,'#f0dfb8','#9d5041',1.5);circle(c,0,0,19.8,null,'#9d5041',.6);
+      label(c,'KEEPER’S',0,-10,5.5,'#884737');
+      label(c,String(stamps).padStart(2,'0'),0,0,15,'#994d3c','center',true);
+      label(c,'RESCUE LOG',0,11,5,'#884737');c.restore();
+    }
     c.restore();
   }
 
-  return { ink, cream, brass, line, path, circle, label, linear, screw, plate, harbourChart };
+  return { ink, cream, brass, line, path, circle, label, linear, screw, playShape, plate, harbourChart };
 })();
