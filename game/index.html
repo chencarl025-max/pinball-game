@@ -12,13 +12,56 @@
   <main class="machine" aria-label="Last Light at Brinehook pinball">
     <section class="table" aria-label="Pinball playfield">
       <canvas id="field" width="620" height="800" aria-label="Two flippers below three signal buoys and two return ramps">This game uses a 2D canvas.</canvas>
+      <div id="curtain" hidden>
+        <div class="slip">
+          <p class="label">Keeper's log</p><h2 id="curtain-title"></h2>
+          <p id="curtain-note"></p><button type="button" id="resume">Resume watch</button>
+        </div>
+      </div>
     </section>
     <aside class="console" aria-label="Lighthouse keeper's instruments">
-      <header><p class="label">Brinehook Light Station</p><h1>Last Light</h1></header>
-      <section aria-label="Score"><p class="label">Score</p><output id="score">000,000</output></section>
-      <p id="order" aria-live="polite">Launch the ball.</p>
-      <button type="button" id="launch">Launch ball</button>
+      <div class="folio">
+        <header class="mast">
+          <div class="mastline"><span class="spark" aria-hidden="true">✦</span><span>Coastal pinball</span><span class="mast-rule"></span><span aria-hidden="true">✦</span></div>
+          <h1>Last Light<span>at Brinehook</span></h1>
+        </header>
+        <section class="meter" aria-label="Scoring instruments">
+          <div class="meter-top"><span><i></i> Score</span><span id="ball-id">Ball 1 / 3</span></div>
+          <output id="score">000,000</output>
+          <div class="meter-base"><span>High water <b id="best">0</b></span><span id="chain">×1</span></div>
+        </section>
+        <section class="orders" aria-label="Current mission">
+          <div class="sectionline"><h2>Signal board</h2><span id="lamp-count">0 / 3</span></div>
+          <div class="signal-row" aria-label="Buoy lamps">
+            <div class="signal" id="signal-0"><span>I</span><small>Cinder</small></div>
+            <div class="signal" id="signal-1"><span>II</span><small>Wick</small></div>
+            <div class="signal" id="signal-2"><span>III</span><small>Foam</small></div>
+          </div>
+          <p id="order">Light all three buoys. Take either ramp to guide a ship home.</p>
+          <div class="voyage"><span>Ships home <b id="ships">0</b></span><span id="window">Beacon unlit</span></div>
+        </section>
+        <div class="telegraph"><i></i><output id="notice" aria-live="polite">Ball at the spring</output></div>
+        <button type="button" id="launch"><span id="action-text">Launch ball</span><span id="action-hint">Space ↗</span><i id="power"></i></button>
+        <div class="keys">
+          <div><kbd>←</kbd><kbd>→</kbd><span>Flip</span></div>
+          <div><kbd>N</kbd><span>Nudge</span></div>
+          <div><kbd>P</kbd><span>Pause</span></div>
+        </div>
+        <details id="guide"><summary>Keeper's handbook</summary>
+          <p>Hold Space or the launch button, then release. A tap gives a medium shot. Use A and D, the arrows, or hold the left and right halves of the playfield to flip.</p>
+          <p>Each new buoy earns 500. A return ramp scores 1,500. Alternate ramps within 14 seconds to build a multiplier up to ×5. Light all three buoys, then reach a ramp within 30 seconds for a 9,000-point rescue before multipliers.</p>
+          <p>N or the nudge button bumps the table. Three quick bumps tilt it. Each ball has one seven-second save.</p>
+        </details>
+        <div class="utilities"><button type="button" id="nudge">Nudge</button><button type="button" id="pause">Pause</button><button type="button" id="sound" aria-pressed="true">Sound on</button></div>
+      </div>
     </aside>
   </main>
+  <script defer src="table.js"></script>
+  <script defer src="pinball.js"></script>
+  <script defer src="watch.js"></script>
+  <script defer src="sound.js"></script>
+  <script defer src="engraving.js"></script>
+  <script defer src="playfield.js"></script>
+  <script defer src="keeper.js"></script>
 </body>
 </html>
